@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TV Stream admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main>
+    <h1>TV Stream</h1>
+
+    <section id="login" class="card" hidden>
+      <h2>Sign in</h2>
+      <p class="muted">Enter the ADMIN_TOKEN you set with <code>wrangler secret put ADMIN_TOKEN</code>. It is kept in this browser only.</p>
+      <form id="login-form">
+        <input id="token" type="password" placeholder="Admin token" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card" id="pair">
+        <h2>Pair a TV</h2>
+        <p class="muted">Type the code shown on the TV.</p>
+        <form id="pair-form">
+          <input id="pair-code" maxlength="8" placeholder="ABC123" autocapitalize="characters" required>
+          <button type="submit">Pair</button>
+        </form>
+        <p id="pair-msg" class="msg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Upload a video</h2>
+        <p class="muted">MP4 with H.264 or HEVC video and AAC audio plays on every recent Samsung TV. Convert other files first with <code>scripts/convert.sh</code>.</p>
+        <form id="upload-form">
+          <label>Video file <input id="file" type="file" accept="video/*,.mkv" required></label>
+          <label>Title <input id="title" placeholder="Defaults to the file name"></label>
+          <label>Year <input id="year" type="number" min="1880" max="2100"></label>
+          <label>Poster (optional) <input id="poster" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <button type="submit" id="upload-btn">Upload</button>
+        </form>
+        <progress id="upload-progress" max="100" value="0" hidden></progress>
+        <p id="upload-msg" class="msg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Library</h2>
+        <table>
+          <thead><tr><th>Title</th><th>Year</th><th>Size</th><th>Status</th><th></th></tr></thead>
+          <tbody id="titles"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Paired devices</h2>
+        <table>
+          <thead><tr><th>Name</th><th>Paired</th><th>Last seen</th><th></th></tr></thead>
+          <tbody id="devices"></tbody>
+        </table>
+      </section>
+
+      <p><button id="logout" class="link">Sign out</button></p>
+    </div>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

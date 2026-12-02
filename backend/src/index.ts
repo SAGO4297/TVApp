@@ -1,0 +1,73 @@
+import type { Env } from './env';
+import { CORS_HEADERS, HttpError, json } from './http';
+import { requireAdmin, requireCaller } from './auth';
+import { confirmPairing, listDevices, pollPairing, revokeDevice, startPairing } from './pairing';
+import { deleteTitle, listTitles, playTitle, putPoster, saveProgress, updateTitle } from './titles';
+import { completeUpload, createUpload, uploadPart } from './uploads';
+
+type Handler = (request: Request, env: Env, params: Record<string, string>) => Promise<Response>;
+
+const routes: [method: string, pattern: string, handler: Handler][] = [
+  ['GET', '/api/health', async () => json({ ok: true })],
+
+  // Pairing (TV side needs no auth; the poll token proves it started the request)
+  ['POST', '/api/pair/start', (req, env) => startPairing(req, env)],
+  ['POST', '/api/pair/poll', (req, env) => pollPairing(req, env)],
+
+  // TV / any paired client
+  ['GET', '/api/titles', async (req, env) => listTitles(env, await requireCaller(req, env))],
+  ['GET', '/api/titles/:id/play', async (req, env, p) => playTitle(env, await requireCaller(req, env), p.id)],
+  ['PUT', '/api/titles/:id/progress', async (req, env, p) => saveProgress(req, env, await requireCaller(req, env), p.id)],
+
+  // Admin page
+  ['POST', '/api/admin/pair/confirm', (req, env) => confirmPairing(req, env, requireAdmin(req, env))],
+  ['GET', '/api/admin/devices', async (req, env) => listDevices(env, requireAdmin(req, env))],
+  ['DELETE', '/api/admin/devices/:id', async (req, env, p) => revokeDevice(env, requireAdmin(req, env), p.id)],
+  ['POST', '/api/admin/uploads', (req, env) => createUpload(req, env, requireAdmin(req, env))],
+  ['PUT', '/api/admin/uploads/:id/parts/:n', (req, env, p) => uploadPart(req, env, requireAdmin(req, env), p.id, Number(p.n))],
+  ['POST', '/api/admin/uploads/:id/complete', (req, env, p) => completeUpload(req, env, requireAdmin(req, env), p.id)],
+  ['PUT', '/api/admin/titles/:id', (req, env, p) => updateTitle(req, env, requireAdmin(req, env), p.id)],
+  ['PUT', '/api/admin/titles/:id/poster', (req, env, p) => putPoster(req, env, requireAdmin(req, env), p.id)],
+  ['DELETE', '/api/admin/titles/:id', async (req, env, p) => deleteTitle(env, requireAdmin(req, env), p.id)],
+];
+
+export function matchRoute(method: string, path: string) {
+  const segments = path.split('/').filter(Boolean);
+  for (const [m, pattern, handler] of routes) {
+    if (m !== method) continue;
+    const parts = pattern.split('/').filter(Boolean);
+    if (parts.length !== segments.length) continue;
+    const params: Record<string, string> = {};
+    const ok = parts.every((part, i) => {
+      if (part.startsWith(':')) {
+        params[part.slice(1)] = decodeURIComponent(segments[i]);
+        return true;
+      }
+      return part === segments[i];
+    });
+    if (ok) return { handler, params };
+  }
+  return null;
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (!url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/') return Response.redirect(`${url.origin}/admin/`, 302);
+      return env.ASSETS.fetch(request);
+    }
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
+
+    const match = matchRoute(request.method, url.pathname);
+    if (!match) return json({ error: 'Not found' }, 404);
+    try {
+      return await match.handler(request, env, match.params);
+    } catch (err) {
+      if (err instanceof HttpError) return json({ error: err.message }, err.status);
+      console.error(err);
+      return json({ error: 'Internal error' }, 500);
+    }
+  },
+} satisfies ExportedHandler<Env>;

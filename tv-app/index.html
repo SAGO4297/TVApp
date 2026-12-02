@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>TV Stream</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Pairing: shown until this TV has a device token -->
+  <section id="pair-screen" class="screen" hidden>
+    <h1>Pair this TV</h1>
+    <p class="hint">On your phone or computer, open</p>
+    <p id="pair-url" class="url"></p>
+    <p class="hint">sign in to the admin page and enter this code</p>
+    <p id="pair-code" class="code">······</p>
+    <p id="pair-status" class="status">Waiting for confirmation…</p>
+  </section>
+
+  <!-- Library: a grid of titles navigated with the remote's arrow keys -->
+  <section id="library-screen" class="screen" hidden>
+    <header>
+      <h1>Your library</h1>
+      <span id="library-count" class="status"></span>
+    </header>
+    <div id="grid" class="grid"></div>
+    <p id="library-empty" class="empty" hidden>No videos yet. Upload some from the admin page.</p>
+  </section>
+
+  <!-- Player -->
+  <section id="player-screen" class="screen" hidden>
+    <video id="video" preload="auto"></video>
+    <div id="osd" class="osd">
+      <div id="osd-title" class="osd-title"></div>
+      <div class="bar"><div id="osd-progress" class="bar-fill"></div></div>
+      <div class="osd-row"><span id="osd-time">0:00</span><span id="osd-hint">OK play/pause · ◀ ▶ 10s · Back to library</span><span id="osd-duration">0:00</span></div>
+    </div>
+    <div id="spinner" class="spinner" hidden></div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

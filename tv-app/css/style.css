@@ -1,0 +1,46 @@
+/* Designed for a 1920x1080 viewport viewed from a sofa: large type, strong focus rings. */
+:root {
+  --bg: #0d0f14;
+  --panel: #171a22;
+  --text: #f2f4f8;
+  --muted: #9aa3b2;
+  --accent: #3d8bfd;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text);
+  font-family: "SamsungOne", "Segoe UI", Roboto, Arial, sans-serif; }
+[hidden] { display: none !important; }
+.screen { position: absolute; inset: 0; padding: 72px 96px; }
+h1 { font-size: 56px; margin: 0 0 32px; font-weight: 600; }
+.hint, .status, .empty { font-size: 32px; color: var(--muted); margin: 12px 0; }
+.url { font-size: 40px; color: var(--accent); margin: 8px 0 32px; }
+.code { font-size: 140px; letter-spacing: 24px; font-weight: 700; margin: 24px 0; }
+
+#pair-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+header { display: flex; align-items: baseline; gap: 32px; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 40px; margin-top: 16px; height: 880px;
+  overflow: hidden; padding: 28px; margin-left: -28px; margin-right: -28px; }
+.card { position: relative; border-radius: 16px; background: var(--panel); aspect-ratio: 2 / 3; overflow: hidden;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out; outline: none; }
+.card.focused { transform: scale(1.08); box-shadow: 0 0 0 6px var(--accent), 0 16px 40px rgba(0, 0, 0, 0.6); z-index: 1; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .label { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 16px 16px; font-size: 26px; font-weight: 600;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); }
+.card .label small { display: block; font-size: 22px; font-weight: 400; color: var(--muted); }
+.card .resume { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--accent); }
+
+#player-screen { padding: 0; background: #000; }
+video { width: 100%; height: 100%; background: #000; }
+.osd { position: absolute; left: 0; right: 0; bottom: 0; padding: 120px 96px 64px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); transition: opacity 300ms; }
+.osd.hide { opacity: 0; }
+.osd-title { font-size: 44px; font-weight: 600; margin-bottom: 24px; }
+.bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--accent); }
+.osd-row { display: flex; justify-content: space-between; font-size: 28px; color: var(--muted); margin-top: 16px; }
+.spinner { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  border: 8px solid rgba(255, 255, 255, 0.2); border-top-color: var(--accent); animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); background: var(--panel); padding: 20px 40px;
+  border-radius: 12px; font-size: 30px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
