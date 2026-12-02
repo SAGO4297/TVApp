@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TVStream" parent="@style/Theme.Leanback">
+        <item name="android:colorPrimary">@color/brand</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+
+    <style name="Theme.TVStream.Player">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

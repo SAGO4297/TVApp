@@ -1,0 +1,13 @@
+# Copy to config.local.properties (ignored by git) to build on your own computer.
+# GitHub Actions reads the same names from the repository's variables and secrets.
+
+# Your Worker address
+TVSTREAM_API_BASE=https://tv-stream.YOUR-SUBDOMAIN.workers.dev
+
+# Optional: the family code from the admin page. Built in, friends never type it.
+# Leave empty and the app asks for it on first launch.
+TVSTREAM_FAMILY_CODE=
+
+# Optional: a fixed signing key, so new versions install over old ones.
+# TVSTREAM_KEYSTORE_FILE=C:/Users/you/tvstream-release.p12
+# TVSTREAM_KEYSTORE_PASSWORD=
