@@ -52,7 +52,12 @@
   // ---------- pairing ----------
   async function startPairing() {
     show('pair');
-    $('pair-status').textContent = 'Getting a code…';
+    var apiBase = window.TV_STREAM_CONFIG.apiBase;
+    if (/YOUR-SUBDOMAIN/.test(apiBase)) {
+      $('pair-status').textContent = 'Set apiBase in js/config.js to your backend address first.';
+      return;
+    }
+    $('pair-status').textContent = 'Connecting to ' + apiBase + '…';
     try {
       var p = await Api.startPairing(window.TV_STREAM_CONFIG.deviceName);
       $('pair-code').textContent = p.code;
@@ -71,7 +76,7 @@
       }
       if (state.screen === 'pair') return startPairing(); // code expired: get a fresh one
     } catch (err) {
-      $('pair-status').textContent = 'Cannot reach the server (' + err.message + '). Retrying…';
+      $('pair-status').textContent = 'Cannot reach ' + apiBase + ' (' + err.message + '). Is the backend running? Retrying…';
       await sleep(5000);
       if (state.screen === 'pair') startPairing();
     }

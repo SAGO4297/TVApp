@@ -54,6 +54,15 @@ npm run dev                      # http://localhost:8787/admin/
 npm test && npm run typecheck
 ```
 
+To try the TV app against the local backend, set `apiBase` in `tv-app/js/config.js` to `http://localhost:8787`, then in a second terminal:
+
+```bash
+cd backend
+npm run tv                       # serves the TV app at http://localhost:8080
+```
+
+Open http://localhost:8080 in Chrome (serve it like this rather than double-clicking `index.html`: Chrome can block calls from a `file://` page to localhost). Pair it with the code shown, using the admin page.
+
 Locally, uploads go to a simulated bucket, so signed links will not play. Use the deployed Worker to test playback.
 
 ## 2. Install the app on the TV
@@ -76,7 +85,7 @@ Locally, uploads go to a simulated bucket, so signed links will not play. Use th
 
 The app shows a 6-letter code. On your phone, open the admin page, enter the code under **Pair a TV**, and the TV opens your library.
 
-You can also try the TV app in a desktop browser: open `tv-app/index.html`, and use the arrow keys, Enter, and Esc (back).
+You can also try the TV app in a desktop browser (see *Run locally*): use the arrow keys, Enter, and Esc (back).
 
 ### Remote controls
 
