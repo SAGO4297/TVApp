@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "copy-tv-app": "node scripts/copy-tv-app.mjs",
+    "predev": "npm run copy-tv-app",
     "dev": "wrangler dev",
-    "tv": "npx --yes http-server ../tv-app -p 8080 -c-1",
+    "predeploy": "npm run copy-tv-app",
     "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply tv-stream --local",
     "db:migrate:remote": "wrangler d1 migrations apply tv-stream --remote",

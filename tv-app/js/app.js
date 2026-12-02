@@ -52,7 +52,7 @@
   // ---------- pairing ----------
   async function startPairing() {
     show('pair');
-    var apiBase = window.TV_STREAM_CONFIG.apiBase;
+    var apiBase = Api.base;
     if (/YOUR-SUBDOMAIN/.test(apiBase)) {
       $('pair-status').textContent = 'Set apiBase in js/config.js to your backend address first.';
       return;

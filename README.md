@@ -54,14 +54,7 @@ npm run dev                      # http://localhost:8787/admin/
 npm test && npm run typecheck
 ```
 
-To try the TV app against the local backend, set `apiBase` in `tv-app/js/config.js` to `http://localhost:8787`, then in a second terminal:
-
-```bash
-cd backend
-npm run tv                       # serves the TV app at http://localhost:8080
-```
-
-Open http://localhost:8080 in Chrome (serve it like this rather than double-clicking `index.html`: Chrome can block calls from a `file://` page to localhost). Pair it with the code shown, using the admin page.
+Then open **http://localhost:8787/tv/** in Chrome: that is the TV app, served by the same backend (no config needed). Pair it by entering the code it shows on the admin page at http://localhost:8787/admin/.
 
 Locally, uploads go to a simulated bucket, so signed links will not play. Use the deployed Worker to test playback.
 

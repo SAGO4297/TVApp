@@ -2,9 +2,11 @@ name = "tv-stream"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
 
-# The admin web page is served as static files from ./public (at /admin/).
+# Static files from ./public: the admin page (/admin/) and a browser copy of the TV app (/tv/,
+# copied from ../tv-app by `npm run dev` and `npm run deploy`).
 [assets]
 directory = "./public"
+binding = "ASSETS"
 
 # Bucket that holds your video files and posters.
 [[r2_buckets]]

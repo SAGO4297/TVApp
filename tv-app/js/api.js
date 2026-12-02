@@ -2,7 +2,11 @@
 (function () {
   'use strict';
   var TOKEN_KEY = 'tvstream.deviceToken';
-  var base = window.TV_STREAM_CONFIG.apiBase.replace(/\/+$/, '');
+  // When the app is opened from the backend itself (http://localhost:8787/tv/ or
+  // https://<worker>/tv/), talk to that same server. On the TV, use config.js.
+  var configured = (window.TV_STREAM_CONFIG.apiBase || '').replace(/\/+$/, '');
+  var servedOverHttp = /^https?:$/.test(location.protocol);
+  var base = servedOverHttp && (!configured || /YOUR-SUBDOMAIN/.test(configured)) ? location.origin : configured;
 
   function storageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function storageSet(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }
@@ -26,6 +30,7 @@
   }
 
   window.Api = {
+    base: base,
     hasToken: function () { return !!storageGet(TOKEN_KEY); },
     setToken: function (t) { storageSet(TOKEN_KEY, t); },
     clearToken: function () { storageDel(TOKEN_KEY); },
