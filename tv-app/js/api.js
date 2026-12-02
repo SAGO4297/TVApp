@@ -6,7 +6,7 @@
   // https://<worker>/tv/), talk to that same server. On the TV, use config.js.
   var configured = (window.TV_STREAM_CONFIG.apiBase || '').replace(/\/+$/, '');
   var servedOverHttp = /^https?:$/.test(location.protocol);
-  var base = servedOverHttp && (!configured || /YOUR-SUBDOMAIN/.test(configured)) ? location.origin : configured;
+  var base = servedOverHttp ? location.origin : configured;
 
   function storageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function storageSet(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }

@@ -60,7 +60,11 @@ Locally, uploads go to a simulated bucket, so signed links will not play. Use th
 
 ## 2. Install the app on the TV
 
-1. Edit `tv-app/js/config.js` and set `apiBase` to your Worker URL.
+1. Create `tv-app/js/config.local.js` with your Worker URL (this file is ignored by git, so pulls never conflict):
+
+   ```js
+   window.TV_STREAM_CONFIG.apiBase = 'https://tv-stream.<you>.workers.dev';
+   ```
 2. Install [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) with the **TV extensions** and **Samsung Certificate Extension** (Package Manager → Extension SDK).
 3. On the TV: open **Apps**, press `1 2 3 4 5` on the remote, turn **Developer mode** on, enter your computer's IP address, and restart the TV.
 4. In Tizen Studio: **Device Manager** → *Remote Device Manager* → add the TV's IP and connect. (CLI: `sdb connect <tv-ip>`.)

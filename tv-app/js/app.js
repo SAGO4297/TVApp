@@ -54,7 +54,7 @@
     show('pair');
     var apiBase = Api.base;
     if (/YOUR-SUBDOMAIN/.test(apiBase)) {
-      $('pair-status').textContent = 'Set apiBase in js/config.js to your backend address first.';
+      $('pair-status').textContent = 'Set apiBase in js/config.local.js to your backend address, then package and install again.';
       return;
     }
     $('pair-status').textContent = 'Connecting to ' + apiBase + '…';

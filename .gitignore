@@ -9,3 +9,4 @@ author-signature.xml
 signature*.xml
 .manifest.tmp
 .delta.lst
+tv-app/js/config.local.js
