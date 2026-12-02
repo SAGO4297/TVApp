@@ -18,11 +18,21 @@
     var headers = { 'Content-Type': 'application/json' };
     var token = storageGet(TOKEN_KEY);
     if (token) headers.Authorization = 'Bearer ' + token;
-    var res = await fetch(base + path, {
-      method: method,
-      headers: headers,
-      body: body === undefined ? undefined : JSON.stringify(body)
-    });
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+    var res;
+    try {
+      res = await fetch(base + path, {
+        method: method,
+        headers: headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (e) {
+      throw new ApiError(0, e && e.name === 'AbortError' ? 'timed out after 15 s' : (e && e.message) || 'network error');
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     var data = {};
     try { data = await res.json(); } catch (e) { /* empty body */ }
     if (!res.ok) throw new ApiError(res.status, data.error || ('HTTP ' + res.status));

@@ -14,7 +14,7 @@
     <p id="pair-url" class="url"></p>
     <p class="hint">sign in to the admin page and enter this code</p>
     <p id="pair-code" class="code">······</p>
-    <p id="pair-status" class="status">Waiting for confirmation…</p>
+    <p id="pair-status" class="status">Loading app…</p>
   </section>
 
   <!-- Library: a grid of titles navigated with the remote's arrow keys -->
@@ -40,6 +40,13 @@
 
   <div id="toast" class="toast" hidden></div>
 
+  <script>
+    // Show script errors on screen (the TV has no visible console).
+    window.onerror = function (msg, src, line) {
+      var el = document.getElementById('pair-status');
+      if (el) el.textContent = 'App error: ' + msg + ' (' + String(src).split('/').pop() + ':' + line + ')';
+    };
+  </script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
