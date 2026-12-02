@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { matchRoute } from '../src/index';
 import { pairCode, safeEqual, sha256Hex } from '../src/crypto';
 import { extensionFor } from '../src/uploads';
+import { formatCode, normalizeCode } from '../src/family';
 
 describe('router', () => {
   it('matches params', () => {
@@ -35,5 +36,24 @@ describe('upload types', () => {
   });
   it('rejects others', () => {
     expect(() => extensionFor('notes.txt', 'text/plain')).toThrow();
+  });
+});
+
+describe('family access', () => {
+  it('normalizes typed codes', () => {
+    expect(normalizeCode('k7qp-2mxa')).toBe('K7QP2MXA');
+    expect(normalizeCode(' K7QP 2MXA ')).toBe('K7QP2MXA');
+    expect(normalizeCode(undefined)).toBe('');
+  });
+  it('formats codes for reading out', () => {
+    expect(formatCode('K7QP2MXA')).toBe('K7QP-2MXA');
+  });
+  it('routes the join and admin endpoints', () => {
+    expect(matchRoute('POST', '/api/join')).not.toBeNull();
+    expect(matchRoute('POST', '/api/admin/family/rotate')).not.toBeNull();
+    expect(matchRoute('PUT', '/api/admin/android-app')).not.toBeNull();
+  });
+  it('makes 8-letter family codes', () => {
+    expect(pairCode(8)).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
   });
 });

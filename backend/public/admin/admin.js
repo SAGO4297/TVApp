@@ -54,16 +54,17 @@
     const { devices } = await api('GET', '/api/admin/devices');
     const tbody = $('devices');
     tbody.innerHTML = '';
-    if (!devices.length) { const tr = document.createElement('tr'); tr.appendChild(cell('No TVs paired yet.')); tbody.appendChild(tr); }
+    if (!devices.length) { const tr = document.createElement('tr'); tr.appendChild(cell('No TVs yet.')); tbody.appendChild(tr); }
     for (const d of devices) {
       const tr = document.createElement('tr');
-      tr.append(cell(d.name), cell(fmtDate(d.created_at)), cell(fmtDate(d.last_seen_at)));
+      tr.append(cell(d.name), cell(d.joined_via === 'family_code' ? 'Family code' : 'Pairing code'),
+        cell(fmtDate(d.created_at)), cell(fmtDate(d.last_seen_at)));
       const td = document.createElement('td');
       const rm = document.createElement('button');
       rm.className = 'danger';
       rm.textContent = 'Revoke';
       rm.onclick = async () => {
-        if (!confirm('Unpair "' + d.name + '"?')) return;
+        if (!confirm('Remove "' + d.name + '"? It will need the family code or a pairing code to get back in.')) return;
         await api('DELETE', '/api/admin/devices/' + d.id);
         loadDevices();
       };
@@ -72,6 +73,60 @@
       tbody.appendChild(tr);
     }
   }
+
+  // ---------- family access ----------
+  async function loadFamily() {
+    const f = await api('GET', '/api/admin/family');
+    $('family-code').textContent = f.code || 'Off';
+    $('family-rotate').textContent = f.code ? 'New code' : 'Turn on (make a code)';
+    $('family-disable').hidden = !f.code;
+    const dl = $('family-download');
+    dl.textContent = f.code
+      ? 'App download for friends (type into the Downloader app on the TV): ' + location.host + '/get/' + f.code.replace('-', '')
+      : 'Family access is off. Only TVs you pair yourself can watch.';
+    const a = f.android_app;
+    $('apk-status').textContent = a
+      ? 'Uploaded ' + fmtDate(a.uploaded_at) + (a.version ? ', version ' + a.version : '') + ', ' + fmtSize(a.size_bytes) + '.'
+      : 'No APK uploaded yet. Run the "Android app" workflow on GitHub, or upload one here.';
+  }
+
+  $('family-rotate').addEventListener('click', async () => {
+    const revoke = $('family-revoke').checked;
+    const warn = revoke
+      ? 'Make a new code and sign out every TV that joined with a code? They will need the new code.'
+      : 'Make a new code? The old one stops working for new TVs; TVs already set up keep working.';
+    if (!confirm(warn)) return;
+    try {
+      const r = await api('POST', '/api/admin/family/rotate', { revoke_devices: revoke });
+      msg($('family-msg'), 'New code: ' + r.code + '. If it is built into the Android app, run the GitHub workflow again with the new code.');
+      $('family-revoke').checked = false;
+      loadFamily(); loadDevices();
+    } catch (err) { msg($('family-msg'), err.message, true); }
+  });
+
+  $('family-disable').addEventListener('click', async () => {
+    const revoke = $('family-revoke').checked;
+    if (!confirm(revoke ? 'Turn family access off and sign out every TV that joined with a code?' : 'Turn family access off? TVs already set up keep working.')) return;
+    try {
+      await api('POST', '/api/admin/family/disable', { revoke_devices: revoke });
+      msg($('family-msg'), 'Family access is off.');
+      $('family-revoke').checked = false;
+      loadFamily(); loadDevices();
+    } catch (err) { msg($('family-msg'), err.message, true); }
+  });
+
+  $('apk-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = $('apk-file').files[0];
+    if (!file) return;
+    try {
+      msg($('apk-msg'), 'Uploading…');
+      await api('PUT', '/api/admin/android-app', file, { 'Content-Type': 'application/vnd.android.package-archive' });
+      msg($('apk-msg'), 'Uploaded.');
+      e.target.reset();
+      loadFamily();
+    } catch (err) { msg($('apk-msg'), err.message, true); }
+  });
 
   // ---------- pairing ----------
   $('pair-form').addEventListener('submit', async (e) => {
@@ -175,6 +230,7 @@
       checkSetup().catch(() => {});
       loadTitles().catch((err) => showLoadError('titles', err));
       loadDevices().catch((err) => showLoadError('devices', err));
+      loadFamily().catch((err) => msg($('family-msg'), 'Could not load: ' + err.message, true));
     }
   }
   render();

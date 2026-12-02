@@ -27,3 +27,8 @@ td:last-child { text-align: right; }
 code { font-size: 0.9em; }
 .warning { border-color: var(--danger); color: var(--danger); }
 .warning ul { margin: 8px 0 0; padding-left: 20px; }
+h3 { font-size: 16px; margin: 20px 0 4px; }
+.family-code { font: 600 32px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 4px; margin: 8px 0; }
+#family-download { word-break: break-all; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+label.check { flex-direction: row; align-items: center; gap: 8px; flex: 0 1 auto; }

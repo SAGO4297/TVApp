@@ -18,22 +18,23 @@ export function requireAdmin(request: Request, env: Env): Caller {
   if (!env.ADMIN_TOKEN || !token || !safeEqual(token, env.ADMIN_TOKEN)) {
     throw new HttpError(401, 'Admin token missing or wrong');
   }
-  return { userId: 'owner', kind: 'admin' };
+  return { userId: 'owner', kind: 'admin', viewerId: 'owner' };
 }
 
 /** A paired device, or the admin (handy for testing the TV endpoints from a browser). */
 export async function requireCaller(request: Request, env: Env): Promise<Caller> {
   const token = bearer(request);
   if (!token) throw new HttpError(401, 'Not paired');
-  if (env.ADMIN_TOKEN && safeEqual(token, env.ADMIN_TOKEN)) return { userId: 'owner', kind: 'admin' };
+  if (env.ADMIN_TOKEN && safeEqual(token, env.ADMIN_TOKEN)) return { userId: 'owner', kind: 'admin', viewerId: 'owner' };
 
   const device = await env.DB.prepare(
-    'SELECT id, user_id FROM devices WHERE token_hash = ? AND revoked_at IS NULL',
+    'SELECT id, user_id, joined_via FROM devices WHERE token_hash = ? AND revoked_at IS NULL',
   )
     .bind(await sha256Hex(token))
-    .first<{ id: string; user_id: string }>();
+    .first<{ id: string; user_id: string; joined_via: string }>();
   if (!device) throw new HttpError(401, 'Device not paired or revoked');
 
   await env.DB.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').bind(now(), device.id).run();
-  return { userId: device.user_id, kind: 'device', deviceId: device.id };
+  const viewerId = device.joined_via === 'family_code' ? device.id : 'owner';
+  return { userId: device.user_id, kind: 'device', deviceId: device.id, viewerId };
 }

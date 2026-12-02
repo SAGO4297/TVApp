@@ -46,6 +46,7 @@
     clearToken: function () { storageDel(TOKEN_KEY); },
     startPairing: function (deviceName) { return request('POST', '/api/pair/start', { device_name: deviceName }); },
     pollPairing: function (pollToken) { return request('POST', '/api/pair/poll', { poll_token: pollToken }); },
+    joinWithFamilyCode: function (code, deviceName) { return request('POST', '/api/join', { code: code, device_name: deviceName }); },
     listTitles: function () { return request('GET', '/api/titles'); },
     play: function (id) { return request('GET', '/api/titles/' + encodeURIComponent(id) + '/play'); },
     saveProgress: function (id, position, duration) {
