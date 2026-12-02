@@ -71,7 +71,7 @@ Locally, uploads go to a simulated bucket, so signed links will not play. Use th
    cd tv-app
    tizen package -t wgt -s <your-certificate-profile> -- .
    sdb devices                                   # note the TV's device name
-   tizen install -n "TV Stream.wgt" -t <device-name>
+   tizen install -n TVStream.wgt -t <device-name>
    ```
 
    Prefer the IDE? Create a new TV *Basic Project* (web app) in Tizen Studio, replace its files with the contents of `tv-app/`, then right-click the project → **Run As → Tizen Web Application**.
