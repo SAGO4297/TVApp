@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.wgt
+.DS_Store
+.buildResult/
+.sign/
