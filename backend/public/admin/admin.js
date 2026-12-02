@@ -111,10 +111,10 @@
       if (poster) await api('PUT', `/api/admin/titles/${created.title_id}/poster`, poster, { 'Content-Type': poster.type });
       msg(out, 'Done. It is now in the TV library.');
       e.target.reset();
-      loadTitles();
+      loadTitles().catch((e2) => showLoadError('titles', e2));
     } catch (err) {
       msg(out, 'Upload failed: ' + err.message, true);
-      loadTitles();
+      loadTitles().catch((e2) => showLoadError('titles', e2));
     } finally {
       btn.disabled = false;
     }
@@ -134,6 +134,31 @@
     }
   }
 
+  function showLoadError(id, err) {
+    const tbody = $(id);
+    tbody.innerHTML = '';
+    const tr = document.createElement('tr');
+    const td = cell('Could not load: ' + err.message);
+    td.colSpan = 5;
+    td.className = 'msg error';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  // Tells you what is still missing in the Cloudflare setup.
+  async function checkSetup() {
+    const s = await api('GET', '/api/admin/status');
+    const problems = [];
+    if (!s.database_ready) problems.push('The database has no tables yet. Run: npm run db:migrate:remote');
+    if (s.missing_secrets.length) problems.push('Videos cannot play until these secrets are set (npx wrangler secret put NAME): ' + s.missing_secrets.join(', '));
+    const box = $('setup-warning');
+    box.hidden = !problems.length;
+    box.innerHTML = '<h2>Setup not finished</h2>';
+    const ul = document.createElement('ul');
+    problems.forEach((p) => { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
+    box.appendChild(ul);
+  }
+
   // ---------- auth ----------
   $('login-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -146,7 +171,11 @@
     const signedIn = !!getToken();
     $('login').hidden = signedIn;
     $('app').hidden = !signedIn;
-    if (signedIn) { loadTitles().catch(() => {}); loadDevices().catch(() => {}); }
+    if (signedIn) {
+      checkSetup().catch(() => {});
+      loadTitles().catch((err) => showLoadError('titles', err));
+      loadDevices().catch((err) => showLoadError('devices', err));
+    }
   }
   render();
 })();

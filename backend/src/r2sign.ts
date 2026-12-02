@@ -1,5 +1,13 @@
 import { AwsClient } from 'aws4fetch';
 import type { Env } from './env';
+import { HttpError } from './http';
+
+const SIGNING_SECRETS = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'] as const;
+
+/** Names of the secrets needed for playback links that are not set yet. */
+export function missingSigningSecrets(env: Env): string[] {
+  return SIGNING_SECRETS.filter((name) => !env[name]);
+}
 
 /**
  * Creates a short-lived GET link to an object in R2 (S3-compatible presigned URL).
@@ -7,6 +15,10 @@ import type { Env } from './env';
  * the byte-range requests used for seeking, so video never flows through the Worker.
  */
 export async function presignGet(env: Env, key: string, ttlSeconds: number): Promise<string> {
+  const missing = missingSigningSecrets(env);
+  if (missing.length) {
+    throw new HttpError(500, `Playback links need these secrets: ${missing.join(', ')}. Set each with: npx wrangler secret put <NAME>`);
+  }
   const client = new AwsClient({
     accessKeyId: env.R2_ACCESS_KEY_ID,
     secretAccessKey: env.R2_SECRET_ACCESS_KEY,

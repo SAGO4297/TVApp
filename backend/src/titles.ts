@@ -43,7 +43,13 @@ export async function listTitles(env: Env, caller: Caller): Promise<Response> {
       size_bytes: t.size_bytes,
       duration_seconds: t.duration_seconds,
       resume_at: t.position_seconds ?? 0,
-      poster_url: t.poster_key ? await presignGet(env, t.poster_key, POSTER_URL_TTL_SECONDS) : null,
+      // A poster problem must never hide the whole library.
+      poster_url: t.poster_key
+        ? await presignGet(env, t.poster_key, POSTER_URL_TTL_SECONDS).catch((err) => {
+            console.error('poster link failed', err);
+            return null;
+          })
+        : null,
       created_at: t.created_at,
     })),
   );

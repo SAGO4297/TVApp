@@ -4,6 +4,7 @@ import { requireAdmin, requireCaller } from './auth';
 import { confirmPairing, listDevices, pollPairing, revokeDevice, startPairing } from './pairing';
 import { deleteTitle, listTitles, playTitle, putPoster, saveProgress, updateTitle } from './titles';
 import { completeUpload, createUpload, uploadPart } from './uploads';
+import { missingSigningSecrets } from './r2sign';
 
 type Handler = (request: Request, env: Env, params: Record<string, string>) => Promise<Response>;
 
@@ -20,6 +21,11 @@ const routes: [method: string, pattern: string, handler: Handler][] = [
   ['PUT', '/api/titles/:id/progress', async (req, env, p) => saveProgress(req, env, await requireCaller(req, env), p.id)],
 
   // Admin page
+  ['GET', '/api/admin/status', async (req, env) => {
+    requireAdmin(req, env);
+    const tables = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'titles'").first();
+    return json({ database_ready: !!tables, missing_secrets: missingSigningSecrets(env) });
+  }],
   ['POST', '/api/admin/pair/confirm', (req, env) => confirmPairing(req, env, requireAdmin(req, env))],
   ['GET', '/api/admin/devices', async (req, env) => listDevices(env, requireAdmin(req, env))],
   ['DELETE', '/api/admin/devices/:id', async (req, env, p) => revokeDevice(env, requireAdmin(req, env), p.id)],
@@ -67,7 +73,10 @@ export default {
     } catch (err) {
       if (err instanceof HttpError) return json({ error: err.message }, err.status);
       console.error(err);
-      return json({ error: 'Internal error' }, 500);
+      // Personal app: show the real reason, it makes setup problems easy to fix.
+      const reason = err instanceof Error ? err.message : String(err);
+      const hint = /no such table/i.test(reason) ? ' (run: npm run db:migrate:remote)' : '';
+      return json({ error: `Internal error: ${reason}${hint}` }, 500);
     }
   },
 } satisfies ExportedHandler<Env>;
