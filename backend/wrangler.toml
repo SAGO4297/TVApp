@@ -1,0 +1,32 @@
+name = "tv-stream"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+# Static files from ./public: the admin page (/admin/) and a browser copy of the TV app (/tv/,
+# copied from ../tv-app by `npm run dev` and `npm run deploy`).
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Bucket that holds your video files and posters.
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "tv-stream-videos"
+
+# Library, devices and pairing codes.
+[[d1_databases]]
+binding = "DB"
+database_name = "tv-stream"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+R2_BUCKET_NAME = "tv-stream-videos"
+# How long a playback link stays valid (seconds). 6 hours covers a long movie with pauses.
+PLAY_URL_TTL_SECONDS = "21600"
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never commit them):
+#   ADMIN_TOKEN            long random string you type into the admin page
+#   R2_ACCOUNT_ID          your Cloudflare account id
+#   R2_ACCESS_KEY_ID       R2 API token access key (Object Read only is enough)
+#   R2_SECRET_ACCESS_KEY   R2 API token secret

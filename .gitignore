@@ -5,3 +5,8 @@ node_modules/
 .DS_Store
 .buildResult/
 .sign/
+author-signature.xml
+signature*.xml
+.manifest.tmp
+.delta.lst
+tv-app/js/config.local.js

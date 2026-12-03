@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Stream</string>
+    <string name="setup_title">Welcome to TV Stream</string>
+    <string name="setup_intro">Enter the family code you were given. You only do this once on this TV.</string>
+    <string name="server_hint">Server address, e.g. https://tv-stream.example.workers.dev</string>
+    <string name="code_hint">Family code, e.g. K7QP-2MXA</string>
+    <string name="name_hint">Name for this TV (shown to the owner)</string>
+    <string name="connect">Connect</string>
+    <string name="use_pairing">Pair with a code instead</string>
+    <string name="connecting">Connecting…</string>
+    <string name="pair_instructions">On the admin page at %1$s, enter this code under “Pair a TV”:</string>
+    <string name="row_continue">Continue watching</string>
+    <string name="row_all">All titles</string>
+    <string name="row_settings">Settings</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_disconnect">Disconnect this TV</string>
+    <string name="action_retry">Try again</string>
+    <string name="empty_library">Nothing to watch yet</string>
+    <string name="resume_title">Resume “%1$s”?</string>
+    <string name="resume_from">Resume from %1$s</string>
+    <string name="start_over">Start from the beginning</string>
+    <string name="disconnect_confirm">Disconnect this TV? You will need the family code to connect again.</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="cancel">Cancel</string>
+    <string name="play_error">Cannot play this video: %1$s</string>
+    <string name="back">Back</string>
+</resources>
