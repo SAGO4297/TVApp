@@ -2,6 +2,7 @@
 // (ignored by git, so `git pull` never conflicts), for example:
 //
 //   window.TV_STREAM_CONFIG.apiBase = 'https://tv-stream.<you>.workers.dev';
+//   window.TV_STREAM_CONFIG.familyCode = 'K7QP-2MXA';   // optional: skip pairing (admin page, Family access)
 //
 // In a desktop browser at <backend>/tv/ the app always uses the server it was loaded from.
 window.TV_STREAM_CONFIG = {

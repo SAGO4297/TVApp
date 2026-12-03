@@ -5,6 +5,14 @@ import { confirmPairing, listDevices, pollPairing, revokeDevice, startPairing } 
 import { deleteTitle, listTitles, playTitle, putPoster, saveProgress, updateTitle } from './titles';
 import { completeUpload, createUpload, uploadPart } from './uploads';
 import { missingSigningSecrets } from './r2sign';
+import {
+  disableFamilyCode,
+  downloadAndroidApp,
+  getFamilyAccess,
+  joinWithFamilyCode,
+  putAndroidApp,
+  rotateFamilyCode,
+} from './family';
 
 type Handler = (request: Request, env: Env, params: Record<string, string>) => Promise<Response>;
 
@@ -14,6 +22,8 @@ const routes: [method: string, pattern: string, handler: Handler][] = [
   // Pairing (TV side needs no auth; the poll token proves it started the request)
   ['POST', '/api/pair/start', (req, env) => startPairing(req, env)],
   ['POST', '/api/pair/poll', (req, env) => pollPairing(req, env)],
+  // Family access: join with the shared family code, no confirmation step
+  ['POST', '/api/join', (req, env) => joinWithFamilyCode(req, env)],
 
   // TV / any paired client
   ['GET', '/api/titles', async (req, env) => listTitles(env, await requireCaller(req, env))],
@@ -29,6 +39,10 @@ const routes: [method: string, pattern: string, handler: Handler][] = [
   ['POST', '/api/admin/pair/confirm', (req, env) => confirmPairing(req, env, requireAdmin(req, env))],
   ['GET', '/api/admin/devices', async (req, env) => listDevices(env, requireAdmin(req, env))],
   ['DELETE', '/api/admin/devices/:id', async (req, env, p) => revokeDevice(env, requireAdmin(req, env), p.id)],
+  ['GET', '/api/admin/family', async (req, env) => getFamilyAccess(env, requireAdmin(req, env))],
+  ['POST', '/api/admin/family/rotate', (req, env) => rotateFamilyCode(req, env, requireAdmin(req, env))],
+  ['POST', '/api/admin/family/disable', (req, env) => disableFamilyCode(req, env, requireAdmin(req, env))],
+  ['PUT', '/api/admin/android-app', (req, env) => putAndroidApp(req, env, requireAdmin(req, env))],
   ['POST', '/api/admin/uploads', (req, env) => createUpload(req, env, requireAdmin(req, env))],
   ['PUT', '/api/admin/uploads/:id/parts/:n', (req, env, p) => uploadPart(req, env, requireAdmin(req, env), p.id, Number(p.n))],
   ['POST', '/api/admin/uploads/:id/complete', (req, env, p) => completeUpload(req, env, requireAdmin(req, env), p.id)],
@@ -62,6 +76,16 @@ export default {
 
     if (!url.pathname.startsWith('/api/')) {
       if (url.pathname === '/') return Response.redirect(`${url.origin}/admin/`, 302);
+      // Android app download for friends: /get/<family code>
+      const download = /^\/get\/([^/]+)\/?$/.exec(url.pathname);
+      if (download && request.method === 'GET') {
+        try {
+          return await downloadAndroidApp(request, env, decodeURIComponent(download[1]));
+        } catch (err) {
+          console.error(err);
+          return new Response('Download failed, try again later.\n', { status: 500 });
+        }
+      }
       return env.ASSETS.fetch(request);
     }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });

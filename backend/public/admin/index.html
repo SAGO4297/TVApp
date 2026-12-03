@@ -31,6 +31,26 @@
         <p id="pair-msg" class="msg"></p>
       </section>
 
+      <section class="card" id="family">
+        <h2>Family access</h2>
+        <p class="muted">Friends and family enter this code once on their TV instead of pairing. Each TV still shows up under <em>Devices</em> below, where you can remove it.</p>
+        <p class="family-code" id="family-code">…</p>
+        <p id="family-download" class="muted"></p>
+        <div class="row">
+          <button id="family-rotate" type="button">New code</button>
+          <label class="check"><input id="family-revoke" type="checkbox"> Also sign out TVs that joined with a code</label>
+        </div>
+        <p><button id="family-disable" type="button" class="link">Turn family access off</button></p>
+        <p id="family-msg" class="msg"></p>
+        <h3>Android TV app</h3>
+        <p id="apk-status" class="muted">…</p>
+        <form id="apk-form">
+          <label>Upload a new APK by hand (GitHub Actions normally does this) <input id="apk-file" type="file" accept=".apk"></label>
+          <button type="submit">Upload APK</button>
+        </form>
+        <p id="apk-msg" class="msg"></p>
+      </section>
+
       <section class="card">
         <h2>Upload a video</h2>
         <p class="muted">MP4 with H.264 or HEVC video and AAC audio plays on every recent Samsung TV. Convert other files first with <code>scripts/convert.sh</code>.</p>
@@ -54,9 +74,9 @@
       </section>
 
       <section class="card">
-        <h2>Paired devices</h2>
+        <h2>Devices</h2>
         <table>
-          <thead><tr><th>Name</th><th>Paired</th><th>Last seen</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Joined with</th><th>Added</th><th>Last seen</th><th></th></tr></thead>
           <tbody id="devices"></tbody>
         </table>
       </section>

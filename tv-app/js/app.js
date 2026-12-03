@@ -58,6 +58,21 @@
       return;
     }
     $('pair-status').textContent = 'Connecting to ' + apiBase + '…';
+    // Family code in config.local.js: join straight away, no code to confirm. Falls back to pairing.
+    var familyCode = window.TV_STREAM_CONFIG.familyCode;
+    if (familyCode && !state.familyCodeTried) {
+      state.familyCodeTried = true;
+      try {
+        var j = await Api.joinWithFamilyCode(familyCode, window.TV_STREAM_CONFIG.deviceName);
+        Api.setToken(j.device_token);
+        toast('Connected');
+        return loadLibrary();
+      } catch (err) {
+        if (err.status !== 401 && err.status !== 429) { state.familyCodeTried = false; }
+        $('pair-status').textContent = 'Family code not accepted (' + err.message + '). Pair with the code below instead.';
+        await sleep(3000);
+      }
+    }
     try {
       var p = await Api.startPairing(window.TV_STREAM_CONFIG.deviceName);
       $('pair-code').textContent = p.code;

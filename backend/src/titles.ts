@@ -26,11 +26,11 @@ export async function listTitles(env: Env, caller: Caller): Promise<Response> {
     `SELECT t.id, t.title, t.year, t.description, t.object_key, t.poster_key, t.content_type,
             t.size_bytes, t.duration_seconds, t.status, t.created_at, p.position_seconds
      FROM titles t
-     LEFT JOIN playback_progress p ON p.title_id = t.id AND p.user_id = t.user_id
+     LEFT JOIN playback_progress p ON p.title_id = t.id AND p.user_id = t.user_id AND p.viewer_id = ?
      WHERE t.user_id = ? ${statusFilter}
      ORDER BY t.created_at DESC`,
   )
-    .bind(caller.userId)
+    .bind(caller.viewerId, caller.userId)
     .all<TitleRow>();
 
   const titles = await Promise.all(
@@ -61,10 +61,10 @@ export async function playTitle(env: Env, caller: Caller, titleId: string): Prom
   const row = await env.DB.prepare(
     `SELECT t.object_key, t.content_type, p.position_seconds
      FROM titles t
-     LEFT JOIN playback_progress p ON p.title_id = t.id AND p.user_id = t.user_id
+     LEFT JOIN playback_progress p ON p.title_id = t.id AND p.user_id = t.user_id AND p.viewer_id = ?
      WHERE t.id = ? AND t.user_id = ? AND t.status = 'ready'`,
   )
-    .bind(titleId, caller.userId)
+    .bind(caller.viewerId, titleId, caller.userId)
     .first<{ object_key: string; content_type: string; position_seconds: number | null }>();
   if (!row) throw new HttpError(404, 'Title not found');
 
@@ -93,13 +93,13 @@ export async function saveProgress(request: Request, env: Env, caller: Caller, t
   const duration = typeof duration_seconds === 'number' ? Math.round(duration_seconds) : null;
   await env.DB.batch([
     env.DB.prepare(
-      `INSERT INTO playback_progress (user_id, title_id, position_seconds, duration_seconds, updated_at)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (user_id, title_id) DO UPDATE SET
+      `INSERT INTO playback_progress (user_id, viewer_id, title_id, position_seconds, duration_seconds, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (user_id, viewer_id, title_id) DO UPDATE SET
          position_seconds = excluded.position_seconds,
          duration_seconds = excluded.duration_seconds,
          updated_at = excluded.updated_at`,
-    ).bind(caller.userId, titleId, Math.round(position_seconds), duration, now()),
+    ).bind(caller.userId, caller.viewerId, titleId, Math.round(position_seconds), duration, now()),
     // Learn the duration from the player the first time it is known.
     env.DB.prepare(
       'UPDATE titles SET duration_seconds = COALESCE(duration_seconds, ?) WHERE id = ? AND user_id = ?',

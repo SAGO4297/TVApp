@@ -99,7 +99,7 @@ export async function pollPairing(request: Request, env: Env): Promise<Response>
 
 export async function listDevices(env: Env, caller: Caller): Promise<Response> {
   const { results } = await env.DB.prepare(
-    `SELECT id, name, created_at, last_seen_at FROM devices
+    `SELECT id, name, joined_via, created_at, last_seen_at FROM devices
      WHERE user_id = ? AND revoked_at IS NULL ORDER BY created_at DESC`,
   )
     .bind(caller.userId)

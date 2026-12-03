@@ -1,6 +1,6 @@
 # TV Stream
 
-A personal streaming app for a Samsung (Tizen) TV. Your videos live in your own Cloudflare R2 bucket; a tiny Cloudflare Worker keeps the library and hands the TV short-lived links; the TV app plays the files straight from R2.
+A personal streaming app for a Samsung (Tizen) TV and Android TV / Google TV. Your videos live in your own Cloudflare R2 bucket; a tiny Cloudflare Worker keeps the library and hands the TV short-lived links; the TV app plays the files straight from R2.
 
 ```
  Admin page (phone/PC) ──upload──▶  Worker + D1  ◀──pair, browse, get link── Samsung TV (Tizen web app)
@@ -12,6 +12,7 @@ A personal streaming app for a Samsung (Tizen) TV. Your videos live in your own 
 | --- | --- |
 | `backend/` | Cloudflare Worker (TypeScript): API, pairing, signed R2 links, D1 schema, and the admin page in `public/admin/` |
 | `tv-app/` | Tizen web app (plain HTML/CSS/JS, no build step): pairing screen, poster grid, player |
+| `android/` | Android TV app (Kotlin, Leanback, Media3), built into an APK by GitHub Actions. Setup and sharing with friends: [docs/android-tv.md](docs/android-tv.md) |
 | `scripts/convert.sh` | ffmpeg wrapper that makes any video TV-friendly (MP4, H.264/HEVC, AAC) |
 
 Architecture write-up and the reasoning behind these choices: see the project doc *Personal TV Streaming App: Architecture Recommendation*.
@@ -92,7 +93,14 @@ You can also try the TV app in a desktop browser (see *Run locally*): use the ar
 | OK / Play | Play (resumes where you stopped) | Play / pause |
 | Back | Exit app | Back to library (position saved) |
 
-## 3. Preparing videos
+## 3. Android TV app and sharing with friends and family
+
+Friends install the Android TV app from a short link and watch without any pairing step: turn on
+**Family access** on the admin page and the shared code is built into the app. Each TV still
+shows up on the admin page, where you can remove it or change the code.
+Step-by-step for Windows: **[docs/android-tv.md](docs/android-tv.md)**.
+
+## 4. Preparing videos
 
 Samsung TVs play MP4 with H.264 or HEVC video and AAC or AC3 audio. They do **not** play DTS audio. Convert anything else once before uploading:
 
@@ -105,6 +113,7 @@ When the source is already H.264/HEVC, only the audio is converted, which takes 
 ## Security notes
 
 - The TV holds a device token (stored hashed in D1). Revoke it any time from the admin page.
+- The family code lets any TV join without your confirmation, so treat it like a Wi-Fi password: share it only with people you trust, and press **New code** if it leaks. Wrong codes are limited to 10 per 15 minutes per IP address.
 - Playback links expire after 6 hours (`PLAY_URL_TTL_SECONDS`); the TV fetches a fresh one if a link expires mid-movie.
 - The admin page uses one shared `ADMIN_TOKEN`. For stronger protection, put `/admin/*` and `/api/admin/*` behind **Cloudflare Access** (free for up to 50 users) so you sign in with Google or GitHub.
 

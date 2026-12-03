@@ -15,4 +15,6 @@ export interface Caller {
   userId: string;
   kind: 'device' | 'admin';
   deviceId?: string;
+  /** Whose resume positions to use: 'owner' for you and your paired TVs, the device id for a family device. */
+  viewerId: string;
 }
